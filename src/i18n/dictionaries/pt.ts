@@ -21,6 +21,7 @@ export const pt = {
     menu: "Menu",
     close: "Fechar",
     langLabel: "Idioma",
+    top: "Voltar ao topo",
   },
   hero: {
     eyebrow: "Vila Nova de Gaia",

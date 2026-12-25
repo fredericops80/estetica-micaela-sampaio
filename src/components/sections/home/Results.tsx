@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { beforeAfter } from "@/data/testimonials";
@@ -9,13 +9,17 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { cn } from "@/lib/utils";
 
-export function Results({ dict }: { dict: Dictionary }) {
+export function Results({ dict, live = false, onPosition }: { dict: Dictionary; /** with a place for the 3D skin */ live?: boolean; onPosition?: (pos: number) => void }) {
   const [index, setIndex] = useState(0);
   const [pos, setPos] = useState(50);
   const ref = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
   const [isDragging, setIsDragging] = useState(false);
   const item = beforeAfter[index];
+
+  useEffect(() => {
+    onPosition?.(pos);
+  }, [pos, onPosition]);
 
   const update = useCallback((clientX: number) => {
     const el = ref.current;
@@ -47,6 +51,7 @@ export function Results({ dict }: { dict: Dictionary }) {
                 </button>
               ))}
             </FadeIn>
+            {live && <div aria-hidden data-skin-stage="results" className="mt-8 h-60 w-full lg:h-72" />}
           </div>
 
           <FadeIn className="lg:col-span-8" y={40}>

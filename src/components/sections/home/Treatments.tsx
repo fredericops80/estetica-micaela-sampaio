@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Clock } from "lucide-react";
@@ -13,13 +13,25 @@ import { cn } from "@/lib/utils";
 
 type Filter = ServiceCategory | "all";
 
-export function Treatments({ dict, locale }: { dict: Dictionary; locale: Locale }) {
+interface Props {
+  dict: Dictionary;
+  locale: Locale;
+  /** Leave the detail image transparent so the page-wide 3D skin shows through. */
+  live?: boolean;
+  onActive?: (category: ServiceCategory, id: string) => void;
+}
+
+export function Treatments({ dict, locale, live = false, onActive }: Props) {
   const [filter, setFilter] = useState<Filter>("all");
   const [activeId, setActiveId] = useState<string>(services[1].id);
   const [expanded, setExpanded] = useState<string | null>(null);
 
   const list = useMemo(() => (filter === "all" ? services : services.filter((s) => s.category === filter)), [filter]);
   const active = services.find((s) => s.id === activeId) ?? services[0];
+
+  useEffect(() => {
+    onActive?.(active.category, active.id);
+  }, [active.category, active.id, onActive]);
 
   return (
     <section id="tratamentos" className="relative scroll-mt-20 border-t border-ink/10 py-24 md:py-36">
@@ -107,7 +119,9 @@ export function Treatments({ dict, locale }: { dict: Dictionary; locale: Locale 
                           exit={{ height: 0, opacity: 0 }}
                           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
                           className="overflow-hidden lg:hidden"
+                          data-skin-clip={live ? "" : undefined}
                         >
+                          {live && <div aria-hidden data-skin-stage="treatments" data-skin-touch className="mx-auto mb-6 aspect-[5/4] w-full max-w-md" />}
                           <div className="pb-7 pl-11 md:pl-15">
                             <p className="text-pretty text-sm leading-relaxed text-ink-soft">{s.description[locale]}</p>
                             <ul className="mt-4 flex flex-wrap gap-2">
@@ -133,6 +147,7 @@ export function Treatments({ dict, locale }: { dict: Dictionary; locale: Locale 
           {/* Sticky detail panel (desktop) */}
           <div className="hidden lg:col-span-5 lg:block">
             <div className="sticky top-28">
+              {live && <div aria-hidden data-skin-stage="treatments" className="pointer-events-none absolute inset-x-0 top-0 aspect-[16/10]" />}
               <AnimatePresence mode="wait">
                 <motion.article
                   key={active.id}
@@ -140,23 +155,23 @@ export function Treatments({ dict, locale }: { dict: Dictionary; locale: Locale 
                   animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                   exit={{ opacity: 0, y: -16, filter: "blur(6px)" }}
                   transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                  className="overflow-hidden rounded-[2rem] border border-ink/10 bg-porcelain"
+                  className={cn("overflow-hidden rounded-[2rem] border border-ink/10", !live && "bg-porcelain")}
                 >
-                  <div className="relative aspect-[16/10] overflow-hidden bg-sand">
-                    <Image
+                  <div className={cn("relative aspect-[16/10] overflow-hidden", !live && "bg-sand")} data-skin-touch={live ? "" : undefined}>
+                    {!live && <Image
                       src={`/assets/skin/${String(active.frame).padStart(3, "0")}.webp`}
                       alt=""
                       fill
                       sizes="(min-width: 1024px) 40vw, 100vw"
                       className="object-cover"
-                    />
-                    <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_50%,rgba(250,246,242,0.9)_100%)]" />
+                    />}
+                    <div className={cn("absolute inset-0", live ? "bg-[linear-gradient(180deg,transparent_70%,rgba(250,246,242,0.85)_100%)]" : "bg-[linear-gradient(180deg,transparent_50%,rgba(250,246,242,0.9)_100%)]")} />
                     <div className="absolute bottom-5 left-6 flex items-center gap-3">
                       <span className="rounded-full bg-ink px-3 py-1 text-[0.6rem] uppercase tracking-[0.2em] text-porcelain">{categories.find((c) => c.id === active.category)!.label[locale]}</span>
                       <span className="rounded-full border border-ink/15 bg-porcelain/70 px-3 py-1 text-[0.6rem] uppercase tracking-[0.2em] text-ink backdrop-blur">{formatDuration(active.durationMin, locale)}</span>
                     </div>
                   </div>
-                  <div className="p-8">
+                  <div className={cn("p-8", live && "bg-porcelain")}>
                     <div className="flex items-baseline justify-between gap-4">
                       <h3 className="font-display text-3xl leading-tight text-ink">{active.name}</h3>
                       <span className="font-display text-2xl text-ink">{formatPrice(active.price)}</span>

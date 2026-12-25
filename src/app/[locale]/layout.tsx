@@ -7,6 +7,7 @@ import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { DictionaryProvider } from "@/components/providers/DictionaryProvider";
 import { Header } from "@/components/layout/Header";
 import { WhatsAppFab } from "@/components/layout/WhatsAppFab";
+import { BackToTop } from "@/components/layout/BackToTop";
 import { PromoBar } from "@/components/layout/PromoBar";
 import { Cursor } from "@/components/ui/Cursor";
 import { Analytics } from "@/components/Analytics";
@@ -90,6 +91,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           <SmoothScroll>
             <Header />
             <main>{children}</main>
+            <BackToTop />
             <WhatsAppFab />
             <PromoBar />
             <Cursor />

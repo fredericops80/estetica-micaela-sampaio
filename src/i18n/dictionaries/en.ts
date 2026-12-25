@@ -23,6 +23,7 @@ export const en: Dictionary = {
     menu: "Menu",
     close: "Close",
     langLabel: "Language",
+    top: "Back to top",
   },
   hero: {
     eyebrow: "Vila Nova de Gaia, Porto",

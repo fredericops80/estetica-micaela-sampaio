@@ -52,6 +52,9 @@ export function Header() {
   const bare = pathname.replace(/^\/(pt|en)(?=\/|$)/, "") || "/";
   const switchHref = localePath(otherLocale, bare);
 
+  // the home renders its own header (HeaderLiving)
+  if (bare === "/") return null;
+
   return (
     <>
       <motion.header

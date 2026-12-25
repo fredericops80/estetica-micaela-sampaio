@@ -7,14 +7,16 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Button } from "@/components/ui/Button";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { Monogram } from "@/components/ui/Logo";
+import { cn } from "@/lib/utils";
 
-export function Signature({ dict, locale }: { dict: Dictionary; locale: Locale }) {
+export function Signature({ dict, locale, live = false }: { dict: Dictionary; locale: Locale; /** transparent, with a place for the 3D skin */ live?: boolean }) {
   const items = services.filter((s) => s.category === "signature");
   return (
-    <section className="relative overflow-hidden bg-sand py-24 md:py-36">
+    <section className={cn("relative overflow-hidden py-24 md:py-36", !live && "bg-sand")}>
       <div aria-hidden className="drift pointer-events-none absolute -right-40 -top-40 h-[40rem] w-[40rem] rounded-full bg-[radial-gradient(circle,rgba(227,167,143,0.35),transparent_65%)] blur-2xl" />
-      <div className="mx-auto max-w-[1600px] px-5 md:px-10">
+      <div className="relative mx-auto max-w-[1600px] px-5 md:px-10">
         <SectionHeading eyebrow={dict.signature.eyebrow} title={dict.signature.title} italic={["inteiro", "whole"]} text={dict.signature.text} />
+        {live && <div aria-hidden data-skin-stage="signature" data-skin-touch className="mx-auto mt-10 h-64 w-full lg:absolute lg:-top-20 lg:right-10 lg:mt-0 lg:h-[27rem] lg:w-[36%]" />}
 
         <div className="mt-16 grid gap-6 md:grid-cols-2">
           {items.map((s, i) => (
