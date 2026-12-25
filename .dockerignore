@@ -5,3 +5,6 @@ docs
 .agent
 *.md
 .env*
+marketing
+.github
+.claude

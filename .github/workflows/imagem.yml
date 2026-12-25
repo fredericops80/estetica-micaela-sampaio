@@ -1,0 +1,45 @@
+# Monta o site aqui e guarda a imagem pronta. A VPS (Dokploy) só baixa e inicia:
+# ela não tem memória livre para rodar `next build` sem derrubar os outros sites.
+name: Imagem do site
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["marketing/**", "docs/**", "**.md"]
+  workflow_dispatch:
+
+concurrency:
+  group: imagem
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  imagem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar
+        run: |
+          docker build \
+            --build-arg NEXT_PUBLIC_GA_ID="${{ vars.NEXT_PUBLIC_GA_ID }}" \
+            --build-arg NEXT_PUBLIC_META_PIXEL_ID="${{ vars.NEXT_PUBLIC_META_PIXEL_ID }}" \
+            --label org.opencontainers.image.source="https://github.com/${{ github.repository }}" \
+            -t "$IMAGE:latest" -t "$IMAGE:${{ github.sha }}" .
+      - name: Testar antes de guardar
+        run: |
+          docker run -d --name site -p 3000:3000 "$IMAGE:latest"
+          for i in $(seq 1 20); do curl -sf -o /dev/null http://localhost:3000/ && break; sleep 1; done
+          for p in / /en /club /agendar; do curl -sf -o /dev/null "http://localhost:3000$p" && echo "ok $p"  || { echo "falhou $p"; docker logs site; exit 1; }; done
+      - name: Guardar
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE:latest"
+          docker push "$IMAGE:${{ github.sha }}"
